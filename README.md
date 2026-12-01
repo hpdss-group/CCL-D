@@ -1,12 +1,17 @@
-# CCL-D for NCCL
+# CCL-D · Diagnosing slow and stalled collectives
 
-CCL-D detects and locates slow or stalled collective operations in distributed
-training. This branch instruments NVIDIA NCCL **v2.24.3-1**. GPU kernels write
-progress counters to mapped host memory. Rank-local monitors sample the
-counters, node agents buffer the records in memory, and a separate CPU
-analyzer pulls those records over the job network.
+**ACM PPoPP 2026 · [Best Paper Nominee](https://ppopp26.sigplan.org/details/PPoPP-2026-papers/19/CCL-D-A-High-Precision-Diagnostic-System-for-Slow-and-Hang-Anomalies-in-Large-Scale-)**  
+[Paper](https://doi.org/10.1145/3774934.3786429) · [RCCL branch](https://github.com/hpdss-group/CCL-D/tree/rccl) · [Validation results](RESULTS.md) · [Citation](#citation)
 
-[Paper](https://doi.org/10.1145/3774934.3786429) · [RCCL version](https://github.com/GYDmedwin/CCL-D/tree/rccl) · [Validation results](RESULTS.md)
+When a collective slows down or hangs, many GPU ranks can appear to be waiting. CCL-D tracks progress on each rank so that an operator can distinguish a rank that entered late from a slowdown inside the collective. The analyzer reports the evidence and identifies the responsible ranks when the observations support that conclusion.
+
+This repository is an experimental reproduction of the diagnostic system described in the paper. The default branch instruments NVIDIA NCCL **v2.24.3-1**. For the RCCL implementation, use the [`rccl` branch](https://github.com/hpdss-group/CCL-D/tree/rccl) and its build instructions.
+
+## How it works
+
+GPU kernels write progress counters to mapped host memory. A monitor on each rank samples those counters, and one agent per training node buffers the records in memory. An analyzer on a separate CPU allocation pulls records from the agents and compares progress across ranks.
+
+In a controlled two-node H100 test, rank 12 was deliberately delayed by 12 seconds before the final AllReduce. The analyzer identified that rank while the collective was still outstanding. The [validation results](RESULTS.md) document the test conditions, checks, and limits of this implementation.
 
 ## Build
 
@@ -15,7 +20,7 @@ builds for H100. Set `CUDA_HOME` to your toolkit and adjust `NVCC_GENCODE` for
 your GPU. The build writes `build/lib/libnccl.so.2`.
 
 ```bash
-git clone https://github.com/GYDmedwin/CCL-D.git
+git clone https://github.com/hpdss-group/CCL-D.git
 cd CCL-D
 make -j8 src.build CUDA_HOME=/usr/local/cuda \
   NVCC_GENCODE='-gencode=arch=compute_90,code=sm_90'
@@ -109,12 +114,32 @@ evidence and any root ranks it can confirm.
 See the [telemetry reference](ccld/docs/telemetry.md) and the
 [replay and fault-injection examples](ccld/docs/experiments.md).
 
-## License and citation
+## Citation
+
+If you use CCL-D in your research, please cite the PPoPP 2026 paper. The conference recognized it as a [**Best Paper Nominee**](https://ppopp26.sigplan.org/details/PPoPP-2026-papers/19/CCL-D-A-High-Precision-Diagnostic-System-for-Slow-and-Hang-Anomalies-in-Large-Scale-).
+
+```bibtex
+@inproceedings{gu2026ccld,
+  author    = {Yida Gu and Fakang Wang and Jianhao Fu and Zhenhang Sun and
+               Qianyu Zhang and Hairui Zhao and Xingchen Liu and Yang Tian and
+               Wenjing Huang and Zedong Liu and Yifan Chen and Jinwu Yang and
+               Yueyuan Zhou and Qian Zhao and Haoxu Li and Tao Wang and
+               Feng Yu and Zhan Wang and Guangming Tan and Dingwen Tao},
+  title     = {{CCL-D}: A High-Precision Diagnostic System for Slow and Hang
+               Anomalies in Large-Scale Model Training},
+  booktitle = {Proceedings of the 31st ACM SIGPLAN Annual Symposium on
+               Principles and Practice of Parallel Programming},
+  series    = {PPoPP '26},
+  year      = {2026},
+  pages     = {425--438},
+  publisher = {Association for Computing Machinery},
+  doi       = {10.1145/3774934.3786429},
+  note      = {Best Paper Nominee}
+}
+```
+
+## License
 
 See the [NCCL license](LICENSE.txt), [NVTX license](LICENSE-NVTX.txt),
 [CCL-D license](LICENSE-CCLD.txt), and
 [third-party notices](THIRD_PARTY_NOTICES.md).
-
-Yida Gu, Fakang Wang, et al., *CCL-D: A High-Precision Diagnostic System for
-Slow and Hang Anomalies in Large-Scale Model Training*, PPoPP 2026.
-[DOI](https://doi.org/10.1145/3774934.3786429).
