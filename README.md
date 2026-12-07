@@ -7,7 +7,7 @@ process share a probe thread, a writer thread, and a Unix connection to
 the node agent. Node agents buffer the records in memory, and a separate
 CPU analyzer pulls those records over the job network.
 
-[Paper](https://doi.org/10.1145/3774934.3786429) · [NCCL version](https://github.com/GYDmedwin/CCL-D/tree/main) · [Validation results](RESULTS.md)
+[Paper](https://doi.org/10.1145/3774934.3786429) · [NCCL version](https://github.com/hpdss-group/CCL-D/tree/main) · [Validation results](RESULTS.md)
 
 ## Build
 
@@ -15,7 +15,7 @@ Load your HIP toolchain and use Python 3.10 or later. This example builds
 for BW1000 (`gfx936`) and writes `build-ccld-gfx936/librccl.so.1.0`.
 
 ```bash
-git clone --branch rccl https://github.com/GYDmedwin/CCL-D.git
+git clone --branch rccl https://github.com/hpdss-group/CCL-D.git
 cd CCL-D
 cmake -S . -B build-ccld-gfx936 \
   -DCMAKE_BUILD_TYPE=Release \
