@@ -207,7 +207,7 @@ Tree 分组的 Python CPU 微基准使用重复的链形和二叉拓扑。4 rank
 
 H2 的签名含操作名、count、数据类型、算法、协议及各 rank 都能识别的内置归约运算符。慢诊断可用 communicator 或操作签名的耗时基线。主机入队、轮询首次进展和发现 HIP event 完成分别记录。
 
-H100 参考数据与本次使用的消息、阈值和 GPU 数不同。论文中的低开销数字需要在各平台、各工作负载独立测量。 [NCCL 参考结果](https://github.com/GYDmedwin/CCL-D/blob/38e21d19b89abaae3d28fed935425534ce150090/RESULTS.md)
+H100 参考数据与本次使用的消息、阈值和 GPU 数不同。论文中的低开销数字需要在各平台、各工作负载独立测量。 [NCCL 参考结果](https://github.com/hpdss-group/CCL-D/blob/38e21d19b89abaae3d28fed935425534ce150090/RESULTS.md)
 
 ## Rank-local progress, process liveness, and mixed slowdown
 
